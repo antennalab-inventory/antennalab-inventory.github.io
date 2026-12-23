@@ -19,6 +19,8 @@ const unb = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), 
 self.addEventListener('push', e => e.waitUntil((async () => {
   let d = {}, me = null, who = '', grp = ''; try { d = e.data.json(); me = await store(s => s.get(d.u)); const b = unb(d.s); [who, grp] = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12), additionalData: new TextEncoder().encode('bell|' + d.r) }, me.k[d.r], b.subarray(12)))); } catch (x) { /* a new conversation, or signed out: without the name */ }
   const en = me ? me.en : !/^es/i.test(navigator.language || 'es');
+  /* the red number on the icon: cleared by the page when it opens */
+  if (navigator.setAppBadge) await store(s => { const q = s.get('num'); q.onsuccess = () => s.put((q.result || 0) + 1, 'num'); return q; }).then(n => navigator.setAppBadge((n || 0) + 1)).catch(() => { });
   await self.registration.showNotification(en ? 'Antenna Laboratory PUCV' : 'Laboratorio de Antenas PUCV', { body: (en ? 'New message' : 'Mensaje nuevo') + (who ? (en ? ' from ' : ' de ') + who : '') + (grp ? ' · ' + grp : ''), icon: 'icon.png', tag: String(d.r || 'new'), renotify: true, lang: en ? 'en' : 'es', data: { u: d.u, r: d.r } });
 })()));
 self.addEventListener('notificationclick', e => { e.notification.close(); const d = e.notification.data || {}; e.waitUntil((async () => {
