@@ -21,7 +21,7 @@ self.addEventListener('push', e => e.waitUntil((async () => {
   const en = me ? me.en : !/^es/i.test(navigator.language || 'es');
   /* the red number on the icon: cleared by the page when it opens */
   if (navigator.setAppBadge) await store(s => { const q = s.get('num'); q.onsuccess = () => s.put((q.result || 0) + 1, 'num'); return q; }).then(n => navigator.setAppBadge((n || 0) + 1)).catch(() => { });
-  await self.registration.showNotification(en ? 'Antenna Laboratory PUCV' : 'Laboratorio de Antenas PUCV', { body: (en ? 'New message' : 'Mensaje nuevo') + (who ? (en ? ' from ' : ' de ') + who : '') + (grp ? ' · ' + grp : ''), icon: 'icon.png', tag: String(d.r || 'new'), renotify: true, lang: en ? 'en' : 'es', data: { u: d.u, r: d.r } });
+  await self.registration.showNotification(en ? 'Antenna Laboratory PUCV' : 'Laboratorio de Antenas PUCV', { body: d.r === 'late' ? (en ? 'There are overdue loans. Tap to see them.' : 'Hay préstamos atrasados. Toque para verlos.') : (en ? 'New message' : 'Mensaje nuevo') + (who ? (en ? ' from ' : ' de ') + who : '') + (grp ? ' · ' + grp : ''), icon: 'icon.png', tag: String(d.r || 'new'), renotify: true, lang: en ? 'en' : 'es', data: { u: d.u, r: d.r } });
 })()));
 self.addEventListener('notificationclick', e => { e.notification.close(); const d = e.notification.data || {}; e.waitUntil((async () => {
   await store(s => s.put({ ...d, t: Date.now() }, 'go')).catch(() => { });
